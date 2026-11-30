@@ -73,6 +73,7 @@
 
 (leaf cus-edit
   :doc "tools for customizing Emacs and Lisp packages"
+  :ensure nil
   :custom `((custom-file . ,(locate-user-emacs-file "custom.el"))))
 
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
@@ -116,6 +117,7 @@
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 (leaf files
   :doc "file input and output commands for Emacs"
+  :ensure nil
   :global-minor-mode auto-save-visited-mode
   :custom `((auto-save-file-name-transforms . '((".*" ,(locate-user-emacs-file "backup/") t)))
             (backup-directory-alist . '((".*" . ,(locate-user-emacs-file "backup"))
@@ -125,13 +127,16 @@
             (auto-save-visited-interval . 1)))
 (leaf startup
   :doc "process Emacs shell arguments"
+  :ensure nil
   ;; to recover session,  M-x recover-session .save-xxx
   :custom `((auto-save-list-file-prefix . ,(locate-user-emacs-file "backup/.saves-"))))
 (leaf savehist
   :doc "Save minibuffer history"
+  :ensure nil
   :custom `((savehist-file . ,(locate-user-emacs-file "savehist")))
   :global-minor-mode t)
 (leaf org
+  :ensure nil
   :custom ((org-directory . "~/org/")
            (org-startup-indented . t)
            (org-hide-emphasis-markers . t)
@@ -251,6 +256,7 @@
 
 (leaf autorevert
   :doc "Revert buffers automatically when underlying files change"
+  :ensure nil
   :tag "builtin"
   :custom
   (auto-revert-check-vc-info . t)
@@ -261,10 +267,13 @@
 
 (leaf delsel
   :doc "delete selection if you insert"
+  :ensure nil
+  :tag "builtin"
   :global-minor-mode delete-selection-mode)
 
 (leaf simple
   :doc "basic editing commands for Emacs"
+  :ensure nil
   :custom ((kill-read-only-ok . t)
            (kill-whole-line . t)
            (eval-expression-print-length . nil)
@@ -308,7 +317,7 @@
   (prog-mode-hook . rainbow-delimiters-mode))
 
 (leaf paren
-  :ensure nil
+  :ensure t
   :hook
   (after-init-hook . show-paren-mode)
   :custom-face
@@ -378,6 +387,7 @@
 (leaf flymake
   :doc "A universal on-the-fly syntax checker"
   :ensure nil
+  :tag "builtin"
   :hook (emacs-lisp-mode-hook . flymake-mode)
   :bind ((prog-mode-map
           ("M-n" . flymake-goto-next-error)
@@ -516,6 +526,7 @@
   :doc "Emacs SVG library that allows to create and display various SVG objects."
   :ensure t)
 
+
 (defvar corfu-margin-formatters nil)
 (leaf nerd-icons-corfu
   :ensure t
@@ -637,6 +648,7 @@
 ;; --- -- --- -- --- -- --- -- --- -- --- -- --- -- --- -- --- -- --- --
 (leaf eldoc
   :ensure nil
+  :tag "builtin"
   :config
   ;; MiniBuffer へのHoverからのechoの文字の大きさを調節 下の設定は間違ってないけど読み込まない。
   ;;(custom-set-faces  '(markdown-header-face-3 ((t (:height 0.85)))))
@@ -670,6 +682,7 @@
 (leaf eglot
   :doc "The Emacs Client for LSP servers"
   :ensure nil
+  :tag "builtin"
   :config
   (defvar eglot-server-programs)
   (defvar eglot-ignored-server-capabilities)
