@@ -688,7 +688,7 @@
   (defvar eglot-ignored-server-capabilities)
   (declare-function eglot-format-buffer "eglot")
   (defun my-eglot-fmt-buf () )
-  ;; 
+  ;; Language-Server とその対になる mode を設定して登録
   (add-to-list 'eglot-server-programs '((c++-ts-mode) . "clangd"))
   (add-to-list 'eglot-server-programs '((c-ts-mode)   . "clangd"))
   (add-to-list 'eglot-server-programs '((php-ts-mode) . ("intelephense" "--stdio")))
@@ -697,18 +697,17 @@
   (add-to-list 'eglot-server-programs '((typescript-ts-mode) . ("typescript-language-server" "--stdio")))
   (add-to-list 'eglot-server-programs '((js-ts-mode tsx-ts-mode) . ("typescript-language-server" "--stdio")))
   (add-to-list 'eglot-server-programs '((web-mode) . ("vscode-html-language-server" "--stdio")))
-
   ;;--- xref-find-reference の時の強調背景が明るすぎるため ---
   (with-eval-after-load 'xref
     (set-face-attribute 'xref-match nil :foreground "#FFFFFF" :background "#44475a" :weight 'bold))
-  ;; LSPのフォーマット機能によってformatterにフォーマットさせるマクロ
   :preface
+  ;; LSPのフォーマット機能(`eglot-format-buffer')によってformatterにフォーマットさせるマクロ
   (defun my-eglot-fmt-buf (&optional comment)
     "Eglot-save-buffer-hook and Eglot-format-buffer."
     (eglot-ensure)
     (add-hook 'before-save-hook #'eglot-format-buffer nil t)
     (message "[--- -- EGLOT-format-buffer -- ---  ] [--- %s ---]" (or comment "")))
-  (defun my-eglot-fmt-buf-cpp () (my-eglot-fmt-buf "C++"))
+  (defun my-eglot-fmt-buf-cpp () (my-eglot-fmt-buf "C++")) ; messageにCommnetを追加するラッパー
   (defun my-eglot-fmt-buf-c () (my-eglot-fmt-buf "C"))
   
   :bind (("C-c i" . completion-at-point)
@@ -723,16 +722,14 @@
   ;; C-c i : Completion at point
   ;; C-c a : Rename
   :hook
-  (
-   (c++-ts-mode-hook . my-eglot-fmt-buf-cpp) ; Eglot+LSP+formatter
+  ((c++-ts-mode-hook . my-eglot-fmt-buf-cpp) ; Eglot+LSP+formatter
    (c-ts-mode-hook   . my-eglot-fmt-buf-c)   ; Eglot-LSP-formatter
    (php-ts-mode-hook . eglot-ensure)
    (python-ts-mode-hook     . eglot-ensure)
    (typescript-ts-mode-hook . eglot-ensure)
    (tsx-ts-mode-hook  . eglot-ensure)
    (js-ts-mode-hook   . eglot-ensure)
-   (web-mode-hook     . eglot-ensure)
-   )
+   (web-mode-hook     . eglot-ensure))
   :custom
   ((eldoc-echo-area-use-multiline-p . nil)
    (eglot-connect-timeout . 600)
@@ -748,7 +745,6 @@
 ;;--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
 ;;    Formatter Apheleia
 ;;  eglot-format-bufferを使わずにsave時に自動formatする設定。それぞれにformatterが必要。
-;;  eglot程頻回では無いが、smoothにformatするので、smartにcoding出来る。
 ;;--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
 (leaf apheleia
   :ensure t
@@ -756,20 +752,20 @@
   :defvar (apheleia-formatters)
   :global-minor-mode apheleia-global-mode
   :custom ((apheleia-log-only-errors . nil)
-           (apheleia-hide-log-buffers . nil)) ; t:hide-buffer C-x b <Space>*apheleia* で表示。
+           (apheleia-hide-log-buffers . t)) ; t:hide-buffer C-x b <Space>*apheleia* で表示。
   :config
   ;; globalにinstallされていればPrettier が 自動的にプロジェクト/パスを確認して自動適用されます
   (with-eval-after-load `apheleia
     (setf (alist-get 'typescript-ts-mode apheleia-mode-alist) 'prettier)
     (setf (alist-get 'json-ts-mode apheleia-mode-alist) 'prettier)
     (setf (alist-get 'python-ts-mode apheleia-mode-alist) '(ruff-isort ruff))
-    ;; formatter がLocalにインストールされている場合にはdirenv,envrc, project-root/.envrc が必要
-    ;; --- (A) ---
-    ;; php-cs-fixer の振る舞いを設定 かつ apheleia-formattersとして定義
+    ;; formatter がLocalにインストールされている場合には exec-path を明確にするため、
+    ;; direnv,envrc,project-root/.envrc が必要
+    ;; php-cs-fixer を apheleia-formattersとして定義.さらに振る舞いを設定
     (setf (alist-get 'php-cs-fixer apheleia-formatters)
-	  '("php-cs-fixer" "fix" "--quiet" "--no-interaction" "--using-cache=no" file))
+	  '("php-cs-fixer" "fix" "--quiet" "--no-interaction" "--using-cache=no" file)
+	  )
     (setf (alist-get 'php-ts-mode apheleia-mode-alist) 'php-cs-fixer) ;
-    ;; --- end (A) ---
     )
   )
 
