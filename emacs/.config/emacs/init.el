@@ -627,7 +627,6 @@
   (add-to-list 'auto-mode-alist '("\\.clang\\(?:d\\|-tidy\\|-format\\)\\'" . yaml-ts-mode)) ;Clangdの設定file
   )
 
-
 (leaf treesit-fold
   :vc (:url "https://github.com/emacs-tree-sitter/treesit-fold")
   :init
@@ -764,6 +763,7 @@
     ;; php-cs-fixer を apheleia-formattersとして定義.さらに振る舞いを設定
     (setf (alist-get 'php-cs-fixer apheleia-formatters)
 	  '("php-cs-fixer" "fix" "--quiet" "--no-interaction" "--using-cache=no" file)
+	  ;;'("php-cs-fixer" "fix" "-v" "--no-interaction" "--using-cache=no" file)
 	  )
     (setf (alist-get 'php-ts-mode apheleia-mode-alist) 'php-cs-fixer) ;
     )
@@ -995,6 +995,13 @@
   (mermaid-output-format . ".svg"))
 
 (leaf edit-indirect :ensure t)
+
+
+
+;; --- twig-mode ---
+(leaf
+  ensure t
+  :mode "\\.twig\\'")
 
 
 ;; custom setting 
