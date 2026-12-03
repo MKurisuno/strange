@@ -623,6 +623,7 @@
   (add-to-list 'auto-mode-alist '("\\.cpp\\'"  . c++-ts-mode))
   (add-to-list 'auto-mode-alist '("\\.c\\+\\+\\'"  . c++-ts-mode))
   (add-to-list 'auto-mode-alist '("\\.hpp\\'"  . c++-ts-mode))
+  (add-to-list 'auto-mode-alist '("\\md\\'"  . markdown-ts-mode))
 
   (add-to-list 'auto-mode-alist '("\\.clang\\(?:d\\|-tidy\\|-format\\)\\'" . yaml-ts-mode)) ;Clangdの設定file
   )
@@ -972,18 +973,24 @@
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 ;;   Markdown-Mode
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
-(leaf markdown-mode
+(leaf markdown-ts-mode
   :ensure t
-  :mode ("\\.md\\'" . gfm-mode)
+  ;;:mode ("\\.md\\'" . gfm-mode)
+  :mode  ("\\.md\\'" . markdown-ts-mode)
   :custom
   (markdown-fontify-code-blocks-natively . nil) ;コードブロックのネイティブ着色が重い
   :hook
-  ((gfm-mode-hook . visual-line-mode)
+  ( ;;(gfm-mode-hook . visual-line-mode)
    (markdown-mode-hook . (lambda () (setq-local jit-lock-defer-time 0.05))))
   ;;:bind
   ;; (:markdown-mode-map
   ;; ("C-c C-c P" . markdown-preview))
   )
+
+;;(leaf markdown-mode
+;;  :ensure t
+;;  :mode ("\\.md\\'" . gfm-mode)
+;;  )
 
 
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
@@ -997,10 +1004,11 @@
 (leaf edit-indirect :ensure t)
 
 
-
-;; --- twig-mode ---
-(leaf
-  ensure t
+;;--- --- --- --- --- --- --- --- --- --- --- --- ---
+;;   twig-mode
+;;--- --- --- --- --- --- --- --- --- --- --- --- ---
+(leaf twig-mode
+  :ensure t
   :mode "\\.twig\\'")
 
 

@@ -10,15 +10,26 @@
 #export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/openssh_agent"
 export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/gcr/ssh"
 
-
 # MANPAGER
 export MANPAGER='/usr/bin/batcat -l man -p'
 # EDITOR
 export EDITOR='emacs'
-
 # Use emacs keybindings even if our EDITOR is set to vi
 bindkey -e
 
+# $?=1のときにはzsh_histryにCommandを残さない設定
+zshaddhistory() {
+  # 履歴に追加せず、一旦変数に保持（1を返すと履歴に入らない）
+  _pending_hist="${1%%$'\n'}"
+  return 1
+}
+precmd() {
+  local ret=$?
+  if [[ -n $_pending_hist ]]; then
+    (( ret == 0 )) && print -sr -- "$_pending_hist"
+    _pending_hist=
+  fi
+}
 # Keep 1000 lines of history within the shell and save it to ~/.zsh_history:
 export HISTCONTROL=ignorespace
 export HISTIGNORE="*password*:*token*:*secret*"
