@@ -19,7 +19,6 @@ shopt -s histappend
 shopt -s checkwinsize
 
 
-
 case "$MSYSTEM" in
     UCRT64)
     #export PATH="/ucrt64/bin:$PATH"
@@ -94,7 +93,19 @@ git_prompt() {
     GIT_INFO=" (${branch}) ${_G}✔${_Z}"
   fi
 }
-PROMPT_COMMAND=git_prompt
+
+my_prompt_command() {
+  # $?=1 をHistryに残さない設定
+  local status=$?
+  if (( status != 0 )); then
+    history -d "$((HISTCMD - 1))"
+  fi
+  git_prompt
+  return "$status"
+}
+
+#PROMPT_COMMAND=git_prompt
+PROMPT_COMMAND=my_prompt_command
 PS1="${green}\D{%Y/%m/%d %H:%M}${reset} ${PURPLE}\w${reset}${CYAN}\${GIT_INFO}${reset}\n${orange}[${MSYSTEM:-Bash}]${reset} ${green}${ARROW_ICON}${reset} "
 
 
