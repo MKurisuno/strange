@@ -979,12 +979,16 @@
   :mode  ("\\.md\\'" . markdown-ts-mode)
   :custom
   (markdown-fontify-code-blocks-natively . nil) ;コードブロックのネイティブ着色が重い
+  (markdown-ts-default-converter '(html . pandoc))
   :hook
   ( ;;(gfm-mode-hook . visual-line-mode)
    (markdown-mode-hook . (lambda () (setq-local jit-lock-defer-time 0.05))))
-  ;;:bind
-  ;; (:markdown-mode-map
-  ;; ("C-c C-c P" . markdown-preview))
+  :bind
+  (:markdown-ts-mode-map
+   ("C-c C-x p" . markdown-ts-convert))
+  :config
+  (with-eval-after-load 'markdown-ts-mode
+    (require 'markdown-ts-mode-x))
   )
 
 ;;(leaf markdown-mode

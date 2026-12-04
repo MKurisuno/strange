@@ -122,9 +122,9 @@ if command -v batcat &>/dev/null; then
    alias less='bat'
 fi
 
-#
-# ZINIT 
-#
+#--- --- --- --- --- --- --- --- --- --- --- ---
+#  ZINIT 
+#--- --- --- --- --- --- --- --- --- --- --- ---
 ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
 [ ! -d $ZINIT_HOME ] && mkdir -p "$(dirname $ZINIT_HOME)"
 [ ! -d $ZINIT_HOME/.git ] && git clone https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
@@ -136,15 +136,14 @@ zinit light zsh-users/zsh-completions
 zinit light zdharma/history-search-multi-word
 zinit light dracula/zsh
 
+
 #--- --- --- --- --- --- --- --- --- --- --- --- --- ---
 #    fzfの設定
 #          if fzf is exist, then execute.
 #--- --- --- --- --- --- --- --- --- --- --- --- --- ---
 if command -v fzf &>/dev/null; then 
-   #export FZF_DEFAULT_OPTS_01='--height 40% --reverse --border --preview-window=:hidden'
-
+   export FZF_DEFAULT_OPTS_01='--height 40% --reverse --border --preview-window=:hidden'
    export FZF_DEFAULT_OPTS_02='--color=fg:#f8f8f2,bg:#282a36,hl:#bd93f9 --color=fg+:#f8f8f2,bg+:#44475a,hl+:#bd93f9 --color=info:#ffb86c,prompt:#50fa7b,pointer:#ff79c6 --color=marker:#ff79c6,spinner:#ffb86c,header:#6272a4'
-   
    export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS_01 $FZF_DEFAULT_OPTS_02" 
    eval "$(fzf --zsh)"
 fi
