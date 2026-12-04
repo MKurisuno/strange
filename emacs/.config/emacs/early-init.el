@@ -58,27 +58,37 @@
 (global-set-key [f10] 'menu-bar-mode) ;上部のメニューバーをon/off
 (setq create-lockfiles nil)
 
-;;(push '(left . 1) initial-frame-alist) ; (0,0)の位置に配置
-(push '(left . 995) initial-frame-alist) ; (0,0)の位置に配置
+;;(push '(left . 1) initial-frame-alist) ; (x=1)の位置に配置
 ;;(push '(fullscreen . maximized) default-frame-alist) ; Fullscreen設定
-(push '(width . 111) default-frame-alist)
-(push '(height . 72) default-frame-alist)
-;;(push '(left . 0) default-frame-alist)
-;;(push '(top . 0) default-frame-alist)
 
+;;(push '(top . 1)   initial-frame-alist) ; (y=1) の位置に配置
+;;(push '(left . 995) initial-frame-alist) ; (x=995)の位置に配置
+;;(push '(width . 111) default-frame-alist) ;文字数指定
+;;(push '(height . 72) default-frame-alist) ;文字数指定
 
+(setq initial-frame-alist
+      (append
+       (list '(width . 111) ; ウィンドウ幅
+	     '(height . 72) ; ウィンドウ高さ
+	     '(top . 0)     ; 表示位置
+	     '(left . 995)  ; 表示位置
+	     )
+       initial-frame-alist))
+
+(setq default-frame-alist
+      (append
+       (list '(width . 110) ; ウィンドウ幅
+	     '(height . 40) ; ウィンドウ高さ
+	     '(top . 10)    ; 表示位置
+	     '(left . 1)    ; 表示位置
+	     )
+       default-frame-alist))
 
 (setq resize-mini-windows nil)
-
-
 (setq initial-major-mode 'fundamental-mode)
 
 ;;背景の透過性を設定
 (add-to-list 'default-frame-alist '(alpha-background . 95))
-
-
-
-
 
 ;; Windows11 MSYS2 の設定
 ;; 絶対PATHが無難

@@ -707,8 +707,8 @@
     (eglot-ensure)
     (add-hook 'before-save-hook #'eglot-format-buffer nil t)
     (message "[--- -- EGLOT-format-buffer -- ---  ] [--- %s ---]" (or comment "")))
-  (defun my-eglot-fmt-buf-cpp () (my-eglot-fmt-buf "C++")) ; messageにCommnetを追加するラッパー
-  (defun my-eglot-fmt-buf-c () (my-eglot-fmt-buf "C"))
+  (defun my-eglot-fmt-buf-cpp () ( my-eglot-fmt-buf "C++" )) ; messageにCommnetを追加するラッパー
+  (defun my-eglot-fmt-buf-c () ( my-eglot-fmt-buf "C" ))
   
   :bind (("C-c i" . completion-at-point)
 	 ("C-c r" . eglot-rename)
