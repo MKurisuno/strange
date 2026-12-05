@@ -24,7 +24,7 @@
  C-M-s r   : consult-ripgrep  
  C-M-s d   : consult-fd  
 
-### aff
+### affe
  C-M-s g   : affe-grep  
  C-M-s f   : affe-find  
 
