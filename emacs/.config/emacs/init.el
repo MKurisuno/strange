@@ -793,11 +793,9 @@
 (leaf treemacs
   :ensure t
   :bind
-  ;;((define-key treemacs-mode-map [mouse-1] #'treemacs-single-click-expand-action))
   (:treemacs-mode-map ([mouse-1] . #'treemacs-single-click-expand-action))
-  (("C-x t t"   . treemacs)
-   ("C-x t 1"       . treemacs-select-window)
-   )
+  (("C-x t t"  . treemacs)
+   ("C-x t 1"  . treemacs-select-window))
   :custom
   (progn 'treemacs
 	 (custom-set-variables
