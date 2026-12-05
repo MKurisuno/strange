@@ -70,8 +70,8 @@
  C-c C-c p : Preview in browser.
  
 ### treesit-fold
- C-c f t  : treesit-fold-toggle
- C-c f c  : treesit-fold-close
- C-c f o  : treesit-fold-open
- C-c f a  : treesit-fold-close-all
- C-c f A  :  treesit-fold-open-all
+ C-c f t  : treesit-fold-toggle.  
+ C-c f c  : treesit-fold-close.  
+ C-c f o  : treesit-fold-open.  
+ C-c f a  : treesit-fold-close-all.  
+ C-c f A  :  treesit-fold-open-all.  
