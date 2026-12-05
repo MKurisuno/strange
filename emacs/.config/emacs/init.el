@@ -94,7 +94,6 @@
   ;; Enable flashing mode-line on errors
   (doom-themes-visual-bell-config)
   (doom-themes-org-config)
-  (doom-themes-treemacs-config)
   ;; コメントのカラーを明るめに変更
   (set-face-attribute 'font-lock-comment-face nil :foreground "#9aa8c7")
   )
@@ -600,6 +599,7 @@
 ;;    tree-sitter and Language-server setting
 ;;--- --- --- --- --- --- --- --- --- --- --- ---
 (leaf *treesit
+  :tag "builtin"
   :custom ((treesit-font-lock-level . 4))
   :config
   (require 'treesit)
@@ -618,15 +618,16 @@
   (add-to-list 'auto-mode-alist '("\\.\\(?:m\\|c\\)?js\\'"  . js-ts-mode))
   (add-to-list 'auto-mode-alist '("\\.ts\\'"   . typescript-ts-mode))
   (add-to-list 'auto-mode-alist '("\\.tsx\\'"  . tsx-ts-mode))
+  (add-to-list 'auto-mode-alist '("\\md\\'"  . markdown-ts-mode))
+  ;;--- c/c++/clangd/clang-format ---;
   (add-to-list 'auto-mode-alist '("\\.c\\'"    . c-ts-mode))
-  (add-to-list 'auto-mode-alist '("\\.h\\'"    . c++-ts-mode))
   (add-to-list 'auto-mode-alist '("\\.cpp\\'"  . c++-ts-mode))
   (add-to-list 'auto-mode-alist '("\\.c\\+\\+\\'"  . c++-ts-mode))
+  (add-to-list 'auto-mode-alist '("\\.h\\'"    . c++-ts-mode))
   (add-to-list 'auto-mode-alist '("\\.hpp\\'"  . c++-ts-mode))
-  (add-to-list 'auto-mode-alist '("\\md\\'"  . markdown-ts-mode))
-
   (add-to-list 'auto-mode-alist '("\\.clang\\(?:d\\|-tidy\\|-format\\)\\'" . yaml-ts-mode)) ;Clangdの設定file
   )
+
 
 (leaf treesit-fold
   :vc (:url "https://github.com/emacs-tree-sitter/treesit-fold")
@@ -679,6 +680,7 @@
     (setf (alist-get 'min-width eldoc-box-frame-parameters) 40
 	  (alist-get 'min-height eldoc-box-frame-parameters) 5) ))
 
+
 (leaf eglot
   :doc "The Emacs Client for LSP servers"
   :ensure nil
@@ -689,8 +691,8 @@
   (declare-function eglot-format-buffer "eglot")
   (defun my-eglot-fmt-buf () )
   ;; Language-Server とその対になる mode を設定して登録
-  (add-to-list 'eglot-server-programs '((c++-ts-mode) . "clangd"))
-  (add-to-list 'eglot-server-programs '((c-ts-mode)   . "clangd"))
+  (add-to-list 'eglot-server-programs '((c++-ts-mode) . ("clangd")))
+  (add-to-list 'eglot-server-programs '((c-ts-mode)   . ("clangd")))
   (add-to-list 'eglot-server-programs '((php-ts-mode) . ("intelephense" "--stdio")))
   ;;(add-to-list 'eglot-server-programs '((php-ts-mode) . ("phpactor" "language-server")))
   (add-to-list 'eglot-server-programs '((python-ts-mode) . ("pyright-langserver" "--stdio")))
@@ -700,30 +702,22 @@
   ;;--- xref-find-reference の時の強調背景が明るすぎるため ---
   (with-eval-after-load 'xref
     (set-face-attribute 'xref-match nil :foreground "#FFFFFF" :background "#44475a" :weight 'bold))
+
   :preface
   ;; LSPのフォーマット機能(`eglot-format-buffer')によってformatterにフォーマットさせるマクロ
   (defun my-eglot-fmt-buf (&optional comment)
     "Eglot-save-buffer-hook and Eglot-format-buffer."
     (eglot-ensure)
     (add-hook 'before-save-hook #'eglot-format-buffer nil t)
-    (message "[--- -- EGLOT-format-buffer -- ---  ] [--- %s ---]" (or comment "")))
-  (defun my-eglot-fmt-buf-cpp () ( my-eglot-fmt-buf "C++" )) ; messageにCommnetを追加するラッパー
-  (defun my-eglot-fmt-buf-c () ( my-eglot-fmt-buf "C" ))
-  
+    (message "[--- -- EGLOT-format-buffer --%s ---]" (or comment "")))
+  ;;(defun my-eglot-fmt-buf-c () ( my-eglot-fmt-buf "C" ))
+
   :bind (("C-c i" . completion-at-point)
 	 ("C-c r" . eglot-rename)
 	 ("C-c o" . eglot-code-action-organize-imports))
-  ;;; --- --- Eglot key bind --- ---
-  ;; M-.   : xref-find-definitions
-  ;; M-,   : xref-go-back
-  ;; M-?   : xref-find-reference
-  ;; C-M-. : xref-apropos
-  ;; C-h-. : Display-local-help
-  ;; C-c i : Completion at point
-  ;; C-c a : Rename
   :hook
-  ((c++-ts-mode-hook . my-eglot-fmt-buf-cpp) ; Eglot+LSP+formatter
-   (c-ts-mode-hook   . my-eglot-fmt-buf-c)   ; Eglot-LSP-formatter
+  ((c++-ts-mode-hook . my-eglot-fmt-buf)   ; Eglot+LSP+formatter
+   (c-ts-mode-hook   . my-eglot-fmt-buf)   ; Eglot+LSP+formatter
    (php-ts-mode-hook . eglot-ensure)
    (python-ts-mode-hook     . eglot-ensure)
    (typescript-ts-mode-hook . eglot-ensure)
@@ -735,7 +729,17 @@
    (eglot-connect-timeout . 600)
    (eglot-autoshutwon . t)
    (eglot-sync-connect . 0))
+
+  ;;; --- --- Eglot key bind --- ---
+  ;; M-.   : xref-find-definitions
+  ;; M-,   : xref-go-back
+  ;; M-?   : xref-find-reference
+  ;; C-M-. : xref-apropos
+  ;; C-h-. : Display-local-help
+  ;; C-c i : Completion at point
+  ;; C-c a : Rename
   )
+
 
 (leaf eglot-booster
   :when (executable-find "emacs-lsp-booster")
@@ -890,6 +894,50 @@
   :require t
   :config
   (treemacs-load-theme "nerd-icons"))
+
+
+
+;;--- --- --- --- --- --- --- --- --- --- --- --- ---
+;;   neotree
+;;--- --- --- --- --- --- --- --- --- --- --- --- ---
+
+(leaf neotree
+  :ensure t
+  :after nerd-icons
+  :init
+  (setq-default neo-keymap-style 'concise)
+  :custom
+  ((neo-smart-open . t)
+   (neo-create-file-auto-open . t)
+   (neo-theme . (if (display-graphic-p) 'nerd-icons 'arrow)))
+  :bind
+  (([f8] . neotree-toggle)
+   (:neotree-mode-map
+    ("RET"     . neotree-enter-hide)
+    ("a"       . neotree-hidden-file-toggle)
+    ("<left>"  . neotree-select-up-node)
+    ("<right>" . neotree-change-root)))
+  :config
+  (setq neo-show-hidden-files t)
+  (setq neo-hidden-regexp-list nil)
+
+  ;; --- 以下、前回の :config の内容(貼り付けた設定から抜けています) ---
+  (defun neotree-text-scale ()
+    (interactive)
+    (text-scale-adjust 0)
+    (text-scale-decrease 1)
+    (message nil))
+  (add-hook 'neo-after-create-hook
+            (lambda (_) (call-interactively 'neotree-text-scale)))
+
+  (defun neo-open-file-hide (full-path &optional arg)
+    (neo-global--select-mru-window arg)
+    (find-file full-path)
+    (neotree-hide))
+
+  (defun neotree-enter-hide (&optional arg)
+    (interactive "P")
+    (neo-buffer--execute arg 'neo-open-file-hide 'neo-open-dir)))
 
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 ;; vterm-toggle
