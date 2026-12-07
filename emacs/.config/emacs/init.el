@@ -34,6 +34,11 @@
 (setq next-screen-context-lines 4)
 ;; 1 画面スクロール時にカーソルの画面上の位置をなるべく変えない
 (setq scroll-preserve-screen-position t)
+;; auto-saveの間隔の設定 (Key操作の回数 or アイドル時間)
+;;(setq auto-save-interval 300) ;変更したキー入力の回数で自動保存（標準は300）
+(setq auto-save-timeout 30)   ;操作を止めてから自動保存するまでの秒数（標準は30秒）
+
+
 
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 ;;   Font Setting.
@@ -66,8 +71,10 @@
     (leaf-keywords-init)))
 
 ;; Benckmark用
-;;(require 'benchmark-init)
-;;(add-hook 'after-init-hook #'benchmark-init/deactivate)
+;;(leaf benchmark-init
+;; :ensure t
+;; :config
+;; (add-hook 'after-init-hook #'benchmark-init/deactivate))
 ;; M-x benchmark-init/show-duration-tree
 ;; M-x benchmark-init/show-durations-tabulated
 
@@ -94,6 +101,8 @@
   ;; Enable flashing mode-line on errors
   (doom-themes-visual-bell-config)
   (doom-themes-org-config)
+  (doom-themes-neotree-config)
+  (doom-themes-treemacs-config)
   ;; コメントのカラーを明るめに変更
   (set-face-attribute 'font-lock-comment-face nil :foreground "#9aa8c7")
   )
@@ -411,8 +420,8 @@
   :ensure t
   :global-minor-mode t
   :bind (:vertico-map
-         ("RET" . vertico-directory-enter)
-         ("DEL"   . vertico-directory-delete-char)
+	 ("RET"   . vertico-directory-enter)
+	 ("DEL"   . vertico-directory-delete-char)
          ("M-DEL" . vertico-directory-delete-word))
   :hook (emacs-startup-hook . vertico-mode))
 
@@ -447,7 +456,7 @@
          (minibuffer-local-map :package emacs ("C-r" . consult-history))
          ;;  C-M-s bindings
          ("C-M-s"   . nil)                ; isearch-forward-regexp
-         ("C-M-s s" . isearch-forward)
+	 ("C-M-s s" . isearch-forward)
          ("C-M-s C-s" . isearch-forward-regexp)
          ("C-M-s r" . consult-ripgrep)
          ("C-M-s d" . consult-fd)
@@ -491,20 +500,19 @@
   ;; プログラミングモード全体で有効にする
   (add-hook 'prog-mode-hook
             (lambda ()
-              (add-to-list 'completion-at-point-functions #'cape-dabbrev)
-              (add-to-list 'completion-at-point-functions #'cape-file)
-              (add-to-list 'completion-at-point-functions #'cape-keyword)))
+	      (add-to-list 'completion-at-point-functions #'cape-dabbrev)
+	      (add-to-list 'completion-at-point-functions #'cape-file)
+	      (add-to-list 'completion-at-point-functions #'cape-keyword)))
 
   ;; Emacs Lispを書くとき（設定ファイル編集時など）にシンボル補完を追加
   (add-hook 'emacs-lisp-mode-hook
             (lambda ()
-              (add-to-list 'completion-at-point-functions #'cape-elisp-symbol)))
+	      (add-to-list 'completion-at-point-functions #'cape-elisp-symbol)))
   )
 
 (leaf corfu
   :doc "COmpletion in Region FUnction"
   :ensure t
-  :require t
   :global-minor-mode (global-corfu-mode corfu-popupinfo-mode)
   :custom ((corfu-auto . t)
            (corfu-auto-delay . 0.1)
@@ -598,12 +606,12 @@
 ;;--- --- --- --- --- --- --- --- --- --- --- ---
 ;;    tree-sitter and Language-server setting
 ;;--- --- --- --- --- --- --- --- --- --- --- ---
-(leaf *treesit
+(leaf treesit
   :tag "builtin"
   :custom ((treesit-font-lock-level . 4))
   :config
-  (require 'treesit)
-  (defvar treesit-language-source-alist)
+  ;;(require 'treesit)
+  (defvar treesit-language-source-alist nil)
   ;;  (add-to-list 'auto-mode-alist '("\\.clj[sc]?\\'" . clojure-mode))
   ;;  (add-to-list 'auto-mode-alist '("\\.edn\\'" . clojure-mode))
   (add-to-list 'treesit-language-source-alist '(yaml "https://github.com/ikatyang/tree-sitter-yaml"))
@@ -763,14 +771,18 @@
     (setf (alist-get 'typescript-ts-mode apheleia-mode-alist) 'prettier)
     (setf (alist-get 'json-ts-mode apheleia-mode-alist) 'prettier)
     (setf (alist-get 'python-ts-mode apheleia-mode-alist) '(ruff-isort ruff))
-    ;; formatter がLocalにインストールされている場合には exec-path を明確にするため、
+    ;; Formatter がLocalにインストールされている場合には exec-path を明確にするため、
     ;; direnv,envrc,project-root/.envrc が必要
     ;; php-cs-fixer を apheleia-formattersとして定義.さらに振る舞いを設定
     (setf (alist-get 'php-cs-fixer apheleia-formatters)
 	  '("php-cs-fixer" "fix" "--quiet" "--no-interaction" "--using-cache=no" file)
 	  ;;'("php-cs-fixer" "fix" "-v" "--no-interaction" "--using-cache=no" file)
 	  )
-    (setf (alist-get 'php-ts-mode apheleia-mode-alist) 'php-cs-fixer) ;
+    (setf (alist-get 'php-ts-mode apheleia-mode-alist) 'php-cs-fixer)
+    ;;-- Markdown-ts-mode prettier-markdown --
+    (setf (alist-get 'prettier-markdown apheleia-formatters)
+	  '(npx "prettier" "--stdin-filepath" filepath "--prose-wrap" "preserve"))
+    (setf (alist-get 'markdown-ts-mode apheleia-mode-alist) '(prettier-markdown))
     )
   )
 
@@ -978,7 +990,7 @@
   :config
   ;; 画面下部に高さを抑えてポップアップ表示させる設定
   (add-to-list 'display-buffer-alist
-               '("\\*vterm\\*"
+	       '("\\*vterm\\*"
 		 (display-buffer-reuse-window my/display-vterm-bottom-left)
 		 (window-height . 0.20)))
   )
@@ -1037,12 +1049,6 @@
     (require 'markdown-ts-mode-x))
   )
 
-;;(leaf markdown-mode
-;;  :ensure t
-;;  :mode ("\\.md\\'" . gfm-mode)
-;;  )
-
-
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 ;;   Mermaid-Mode
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
@@ -1053,7 +1059,6 @@
 
 (leaf edit-indirect :ensure t)
 
-
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 ;;   twig-mode
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
@@ -1062,7 +1067,68 @@
   :mode "\\.twig\\'")
 
 
-;; custom setting 
+;;--- --- --- --- --- --- --- --- --- --- --- --- ---
+;;   Major-mode-hydra and Pretty-Hydra with posframe-show
+;;--- --- --- --- --- --- --- --- --- --- --- --- ---
+(leaf dash
+  :ensure t)
+(leaf s
+  :ensure t)
+(leaf posframe
+  :ensure t)
+
+(leaf hydra-posframe
+  :vc (:url "https://github.com/Ladicle/hydra-posframe" :rev :newest)
+  :after (hydra posframe)
+  :global-minor-mode hydra-posframe-mode
+  :custom
+  (hydra-posframe-border-width . 2)
+  (hydra-posframe-poshandler . #'posframe-poshandler-frame-bottom-left)
+  )
+
+(leaf major-mode-hydra
+  :ensure t
+  :bind
+  ("M-SPC" . major-mode-hydra))
+
+(major-mode-hydra-define emacs-lisp-mode nil
+  ("Eval"
+   (("b" eval-buffer "buffer")
+    ("e" eval-defun "defun")
+    ("r" eval-region "region"))
+   "REPL"
+   (("I" ielm "ielm"))
+   "Test"
+   (("t" ert "prompt")
+    ("T" (ert t) "all")
+    ("F" (ert :failed) "failed"))
+   "Doc"
+   (("d" describe-foo-at-point "thing-at-pt")
+    ("f" describe-function "function")
+    ("v" describe-variable "variable")
+    ("i" info-lookup-symbol "info lookup"))))
+
+(leaf pretty-hydra
+  :ensure t)
+(pretty-hydra-define my-hydra
+  (:title "Window操作" :color amaranth :quit-key "q")
+  ("移動"
+   (("h" windmove-left "左")
+    ("j" windmove-down "下")
+    ("k" windmove-up "上")
+    ("l" windmove-right "右"))
+   "分割"
+   (("s" split-window-below "上下")
+    ("v" split-window-right "左右")
+    ("d" delete-window "閉じる"))))
+
+(global-set-key (kbd "C-c w") #'my-hydra/body)
+
+
+
+;;--- --- --- --- --- --- --- --- --- --- --- --- ---
+;;   custom setting
+;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 (put 'yaml-indent-offset 'safe-local-variable #'integerp)
 
 

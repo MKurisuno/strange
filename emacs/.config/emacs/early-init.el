@@ -70,7 +70,7 @@
       (append
        (list '(width . 111) ; ウィンドウ幅
 	     '(height . 72) ; ウィンドウ高さ
-	     '(top . 0)     ; 表示位置
+	     ;;'(top . 1)     ; 表示位置
 	     '(left . 995)  ; 表示位置
 	     )
        initial-frame-alist))
