@@ -724,9 +724,10 @@
 	 ("C-c r" . eglot-rename)
 	 ("C-c o" . eglot-code-action-organize-imports))
   :hook
-  ((c++-ts-mode-hook . my-eglot-fmt-buf)   ; Eglot+LSP+formatter
-   (c-ts-mode-hook   . my-eglot-fmt-buf)   ; Eglot+LSP+formatter
-   (php-ts-mode-hook . eglot-ensure)
+  ((c++-ts-mode-hook . my-eglot-fmt-buf)   ; Eglot+LSP+eglot-format-buffer
+   (c-ts-mode-hook   . my-eglot-fmt-buf)   ; Eglot+LSP+eglot-format-buffer
+   (php-ts-mode-hook . eglot-ensure)       ; Eglot+LSP(Intelephense)+Apheleia(php-cs-fixer)
+   ;;(php-ts-mode-hook . my-eglot-fmt-buf)   ;Eglot+phpactor(+php-cs-fixer)+eglot-format-buffer
    (python-ts-mode-hook     . eglot-ensure)
    (typescript-ts-mode-hook . eglot-ensure)
    (tsx-ts-mode-hook  . eglot-ensure)
@@ -771,17 +772,15 @@
     (setf (alist-get 'typescript-ts-mode apheleia-mode-alist) 'prettier)
     (setf (alist-get 'json-ts-mode apheleia-mode-alist) 'prettier)
     (setf (alist-get 'python-ts-mode apheleia-mode-alist) '(ruff-isort ruff))
+    ;;
     ;; Formatter がLocalにインストールされている場合には exec-path を明確にするため、
     ;; direnv,envrc,project-root/.envrc が必要
     ;; php-cs-fixer を apheleia-formattersとして定義.さらに振る舞いを設定
-    (setf (alist-get 'php-cs-fixer apheleia-formatters)
-	  '("php-cs-fixer" "fix" "--quiet" "--no-interaction" "--using-cache=no" file)
-	  ;;'("php-cs-fixer" "fix" "-v" "--no-interaction" "--using-cache=no" file)
-	  )
+    (setf (alist-get 'php-cs-fixer apheleia-formatters) '("php-cs-fixer" "fix" "--quiet" "--no-interaction" "--using-cache=no" file))
     (setf (alist-get 'php-ts-mode apheleia-mode-alist) 'php-cs-fixer)
+    ;;
     ;;-- Markdown-ts-mode prettier-markdown --
-    (setf (alist-get 'prettier-markdown apheleia-formatters)
-	  '(npx "prettier" "--stdin-filepath" filepath "--prose-wrap" "preserve"))
+    (setf (alist-get 'prettier-markdown apheleia-formatters) '(npx "prettier" "--stdin-filepath" filepath "--prose-wrap" "preserve"))
     (setf (alist-get 'markdown-ts-mode apheleia-mode-alist) '(prettier-markdown))
     )
   )
