@@ -954,6 +954,7 @@
 
 (leaf vterm
   :ensure t)
+;;(setq vterm-max-scrollback 100000)
 
 (leaf vterm-toggle
   :ensure t
