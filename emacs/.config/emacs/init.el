@@ -35,13 +35,12 @@
 ;; 1 画面スクロール時にカーソルの画面上の位置をなるべく変えない
 (setq scroll-preserve-screen-position t)
 ;; auto-saveの間隔の設定 (Key操作の回数 or アイドル時間)
-;;(setq auto-save-interval 300) ;変更したキー入力の回数で自動保存（標準は300）
-(setq auto-save-timeout 30)   ;操作を止めてから自動保存するまでの秒数（標準は30秒）
-
+;;(setq auto-save-interval 300) ;(a)変更したキー入力の回数で自動保存（標準は300）
+;;(setq auto-save-timeout 30)   ;(b)操作を止めてから自動保存するまでの秒数（標準は30秒）
 
 
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
-;;   Font Setting.
+;;    Font Setting.
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 (set-face-attribute 'default nil :family "JetBrains Mono" :height 105)
 (dolist (charset '(kana han cjk-misc japanese-jisx0208 japanese-jisx0213.2004-1))
@@ -52,7 +51,7 @@
 
 
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
-;;   Leaf Initial Setting.
+;;    Leaf Initial Setting.
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 (eval-and-compile
   (customize-set-variable
@@ -101,8 +100,8 @@
   ;; Enable flashing mode-line on errors
   (doom-themes-visual-bell-config)
   (doom-themes-org-config)
-  (doom-themes-neotree-config)
-  (doom-themes-treemacs-config)
+  ;;  (doom-themes-neotree-config)
+  ;;  (doom-themes-treemacs-config)
   ;; コメントのカラーを明るめに変更
   (set-face-attribute 'font-lock-comment-face nil :foreground "#9aa8c7")
   )
@@ -233,7 +232,7 @@
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 ;; `mh-e'
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
-(setopt mh-x-face-file "~/.mh-x-face" )
+;;(setopt mh-x-face-file "~/.mh-x-face" )
 
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 ;;  mozc color settings
@@ -246,12 +245,12 @@
   (mozc-leim-title . "かな")
   :config
   (with-eval-after-load 'mozc
-    (dolist (spec '((mozc-preedit-face            "#8BE9FD" "#282A36" bold)   ;fg:cyan bg:dracula.black
+    (dolist (spec '((mozc-preedit-face            "#8BE9FD" "#282A36" bold)   ;fg:cyan bg:D.black
                     (mozc-preedit-selected-face   "#282A36" "#8BE9FD" bold)   ;fg:black bg:cyan
-                    (mozc-cand-overlay-focused-face "#282A36" "#BD93F9" bold) ;fg:black bg:dracula.purple
-                    (mozc-cand-overlay-odd-face   "#F8F8F2" "#44475A" normal) ;bg:dracula.black
-                    (mozc-cand-overlay-even-face  "#F8F8F2" "#282A36" normal) ;bg:dracula.grey
-                    (mozc-cand-overlay-footer-face "#50FA7B" "#282A36" normal))) ;fg:bright.green bg:dracula.black
+                    (mozc-cand-overlay-focused-face "#282A36" "#BD93F9" bold) ;fg:black bg:D.purple
+                    (mozc-cand-overlay-odd-face   "#F8F8F2" "#44475A" normal) ;bg:D.black
+                    (mozc-cand-overlay-even-face  "#F8F8F2" "#282A36" normal) ;bg:D.grey
+                    (mozc-cand-overlay-footer-face "#50FA7B" "#282A36" normal))) ;fg:bright.green bg:D.black
       (set-face-attribute (nth 0 spec) nil
                           :foreground (nth 1 spec)
                           :background (nth 2 spec)
@@ -420,8 +419,8 @@
   :ensure t
   :global-minor-mode t
   :bind (:vertico-map
-	 ("RET"   . vertico-directory-enter)
-	 ("DEL"   . vertico-directory-delete-char)
+  	 ("RET"   . vertico-directory-enter)
+         ("DEL"   . vertico-directory-delete-char)
          ("M-DEL" . vertico-directory-delete-word))
   :hook (emacs-startup-hook . vertico-mode))
 
@@ -513,7 +512,7 @@
 (leaf corfu
   :doc "COmpletion in Region FUnction"
   :ensure t
-  :global-minor-mode (global-corfu-mode corfu-popupinfo-mode)
+  :global-minor-mode (global-corfu-mode corfu-popupinfo-mode )
   :custom ((corfu-auto . t)
            (corfu-auto-delay . 0.1)
            (corfu-auto-prefix . 1)
@@ -541,6 +540,7 @@
   :config
   ;; Corfuのアイコン表示バックエンドとして nerd-icons-corfu を設定
   (add-to-list 'corfu-margin-formatters #'nerd-icons-corfu-formatter))
+
 
 (leaf yasnippet
   :ensure t
@@ -603,6 +603,18 @@
 ;;  :bind (("C-c f" . format-all-buffer))
 ;;  :hook (prog-mode . format-all-mode))
 
+
+
+;;--- --- --- --- --- --- --- --- --- --- --- ---
+;;    cargo for rust.
+;;--- --- --- --- --- --- --- --- --- --- --- ---
+(leaf cargo
+  :ensure t
+  :hook((rust-ts-mode . cargo-minor-mode)
+	;;(rust-mode . cargo-minor-mode)
+	))
+
+
 ;;--- --- --- --- --- --- --- --- --- --- --- ---
 ;;    tree-sitter and Language-server setting
 ;;--- --- --- --- --- --- --- --- --- --- --- ---
@@ -626,6 +638,7 @@
   (add-to-list 'auto-mode-alist '("\\.\\(?:m\\|c\\)?js\\'"  . js-ts-mode))
   (add-to-list 'auto-mode-alist '("\\.ts\\'"   . typescript-ts-mode))
   (add-to-list 'auto-mode-alist '("\\.tsx\\'"  . tsx-ts-mode))
+  (add-to-list 'auto-mode-alist '("\\.rs\\'"  . rust-ts-mode))
   (add-to-list 'auto-mode-alist '("\\md\\'"  . markdown-ts-mode))
   ;;--- c/c++/clangd/clang-format ---;
   (add-to-list 'auto-mode-alist '("\\.c\\'"    . c-ts-mode))
@@ -660,8 +673,7 @@
   :tag "builtin"
   :config
   ;; MiniBuffer へのHoverからのechoの文字の大きさを調節 下の設定は間違ってないけど読み込まない。
-  ;;(custom-set-faces  '(markdown-header-face-3 ((t (:height 0.85)))))
-  ;; なので、`with-eval-after-load'で読み込ませる.
+  ;;; なので、`with-eval-after-load'で読み込ませる.
   (with-eval-after-load 'markdown-mode (set-face-attribute 'markdown-header-face-3 nil :height 1.0))
   :hook
   ((prog-mode-hook . eldoc-mode)))
@@ -679,7 +691,7 @@
   ;;次の設定は結果としてEmacsを透過して壁紙が見える
   ;;(setf (alist-get 'alpha-background eldoc-box-frame-parameters) 88)
   ;;  HoverからのEchoの一行目の文字の大きさを調節
-  (with-eval-after-load 'markdown-mode (set-face-attribute 'markdown-header-face-3 nil :height 0.95))
+  (with-eval-after-load 'markdown-mode (set-face-attribute 'markdown-header-face-3 nil :height 1.0))
   (defvar eldoc-box-max-pixel-width)
   (defvar eldoc-box-max-pixel-height)
   (defvar eldoc-box-frame-parameters)
@@ -707,6 +719,8 @@
   (add-to-list 'eglot-server-programs '((typescript-ts-mode) . ("typescript-language-server" "--stdio")))
   (add-to-list 'eglot-server-programs '((js-ts-mode tsx-ts-mode) . ("typescript-language-server" "--stdio")))
   (add-to-list 'eglot-server-programs '((web-mode) . ("vscode-html-language-server" "--stdio")))
+  (add-to-list 'eglot-server-programs '((rust-ts-mode) . ("rust-analyzer" :initializationOptions (:check (:command "clippy"))))) ;
+
   ;;--- xref-find-reference の時の強調背景が明るすぎるため ---
   (with-eval-after-load 'xref
     (set-face-attribute 'xref-match nil :foreground "#FFFFFF" :background "#44475a" :weight 'bold))
@@ -730,9 +744,12 @@
    ;;(php-ts-mode-hook . my-eglot-fmt-buf)   ;Eglot+phpactor(+php-cs-fixer)+eglot-format-buffer
    (python-ts-mode-hook     . eglot-ensure)
    (typescript-ts-mode-hook . eglot-ensure)
-   (tsx-ts-mode-hook  . eglot-ensure)
-   (js-ts-mode-hook   . eglot-ensure)
-   (web-mode-hook     . eglot-ensure))
+   (tsx-ts-mode-hook  .  eglot-ensure)
+   (js-ts-mode-hook   .  eglot-ensure)
+   (web-mode-hook     .  eglot-ensure)
+   (rust-ts-mode-hook      .  eglot-ensure)
+   )
+  
   :custom
   ((eldoc-echo-area-use-multiline-p . nil)
    (eglot-connect-timeout . 600)
@@ -749,10 +766,10 @@
   ;; C-c a : Rename
   )
 
-
 (leaf eglot-booster
   :when (executable-find "emacs-lsp-booster")
   :vc ( :url "https://github.com/jdtsmith/eglot-booster")
+  :after eglot
   :global-minor-mode t)
 
 ;;--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
@@ -772,16 +789,19 @@
     (setf (alist-get 'typescript-ts-mode apheleia-mode-alist) 'prettier)
     (setf (alist-get 'json-ts-mode apheleia-mode-alist) 'prettier)
     (setf (alist-get 'python-ts-mode apheleia-mode-alist) '(ruff-isort ruff))
-    ;;
+    ;;-- php-ts-mode and php-cs-fixer --
     ;; Formatter がLocalにインストールされている場合には exec-path を明確にするため、
     ;; direnv,envrc,project-root/.envrc が必要
     ;; php-cs-fixer を apheleia-formattersとして定義.さらに振る舞いを設定
     (setf (alist-get 'php-cs-fixer apheleia-formatters) '("php-cs-fixer" "fix" "--quiet" "--no-interaction" "--using-cache=no" file))
     (setf (alist-get 'php-ts-mode apheleia-mode-alist) 'php-cs-fixer)
-    ;;
-    ;;-- Markdown-ts-mode prettier-markdown --
+    ;;-- Markdown-ts-mode and prettier-markdown --
     (setf (alist-get 'prettier-markdown apheleia-formatters) '(npx "prettier" "--stdin-filepath" filepath "--prose-wrap" "preserve"))
     (setf (alist-get 'markdown-ts-mode apheleia-mode-alist) '(prettier-markdown))
+    ;;-- rust-ts-mode and rustfmt --
+    ;;(setf (alist-get 'rustfmt apheleia-formatters) '("rustfmt" "--edition" "2024" "--emit" "stdout"))
+    (setf (alist-get 'rustfmt apheleia-formatters) '("rustfmt" "--emit" "stdout"))
+    (setf (alist-get 'rust-ts-mode apheleia-mode-alist) '(rustfmt))
     )
   )
 
@@ -953,8 +973,10 @@
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 
 (leaf vterm
-  :ensure t)
-;;(setq vterm-max-scrollback 100000)
+  :ensure t
+  :custom
+  (vterm-max-scrollback . 10000))
+
 
 (leaf vterm-toggle
   :ensure t
@@ -1074,17 +1096,18 @@
   :ensure t)
 (leaf s
   :ensure t)
-(leaf posframe
-  :ensure t)
 
-(leaf hydra-posframe
-  :vc (:url "https://github.com/Ladicle/hydra-posframe" :rev :newest)
-  :after (hydra posframe)
-  :global-minor-mode hydra-posframe-mode
-  :custom
-  (hydra-posframe-border-width . 2)
-  (hydra-posframe-poshandler . #'posframe-poshandler-frame-bottom-left)
-  )
+;;(leaf posframe
+;;  :ensure t)
+
+;;(leaf hydra-posframe
+;;  :vc (:url "https://github.com/Ladicle/hydra-posframe" :rev :newest)
+;;  :after (hydra posframe)
+;;  :global-minor-mode hydra-posframe-mode
+;;  :custom
+;;  (hydra-posframe-border-width . 2)
+;;  (hydra-posframe-poshandler . #'posframe-poshandler-frame-bottom-left)
+;;  )
 
 (leaf major-mode-hydra
   :ensure t
@@ -1120,7 +1143,10 @@
    "分割"
    (("s" split-window-below "上下")
     ("v" split-window-right "左右")
-    ("d" delete-window "閉じる"))))
+    ("e" enlarge-window "拡大縮小")
+    ("d" delete-window "閉じる"))
+   
+   ))
 
 (global-set-key (kbd "C-c w") #'my-hydra/body)
 
