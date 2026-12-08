@@ -90,15 +90,31 @@
 ;;背景の透過性を設定
 (add-to-list 'default-frame-alist '(alpha-background . 95))
 
+
 ;; Windows11 MSYS2 の設定
 ;; 絶対PATHが無難
+;;(when (eq system-type 'windows-nt)
+;;  (dolist (path '("C:/msys64/ucrt64/bin"
+;;                  "C:/msys64/usr/bin"))
+;;    (when (file-directory-p path)
+;;      (add-to-list 'exec-path path)
+;;      (setenv "PATH"
+;;              (concat path path-separator (getenv "PATH"))))))
+
 (when (eq system-type 'windows-nt)
-  (dolist (path '("C:/msys64/ucrt64/bin"
-                  "C:/msys64/usr/bin"))
-    (when (file-directory-p path)
-      (add-to-list 'exec-path path)
-      (setenv "PATH"
-              (concat path path-separator (getenv "PATH"))))))
+  (let* ((msystem (getenv "MSYSTEM"))
+         (msys-bin
+          (cond
+           ((equal msystem "UCRT64")  "C:/msys64/ucrt64/bin")
+           ((equal msystem "CLANG64") "C:/msys64/clang64/bin"))))
+    (when msys-bin
+      (when (file-directory-p msys-bin)
+        (add-to-list 'exec-path msys-bin)
+        (setenv "PATH" (concat msys-bin path-separator (getenv "PATH")))))
+    (let ((common-bin "C:/msys64/usr/bin"))
+      (when (file-directory-p common-bin)
+        (add-to-list 'exec-path common-bin)
+        (setenv "PATH" (concat common-bin path-separator (getenv "PATH")))))))
 
 
 (provide 'early-init)
