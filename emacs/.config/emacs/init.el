@@ -1137,7 +1137,8 @@
 (leaf major-mode-hydra
   :ensure t
   :bind
-  ("M-SPC" . major-mode-hydra))
+  ;;("M-SPC" . major-mode-hydra)
+)
 
 (major-mode-hydra-define emacs-lisp-mode nil
   ("Eval"
