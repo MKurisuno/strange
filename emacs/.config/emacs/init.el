@@ -514,8 +514,9 @@
   :ensure t
   :global-minor-mode (global-corfu-mode corfu-popupinfo-mode )
   :custom ((corfu-auto . t)
-           (corfu-auto-delay . 0.1)
-           (corfu-auto-prefix . 1)
+           (corfu-auto-delay . 0.2)
+           (corfu-auto-prefix . 0.5)
+           ;;(corfu-auto-trigger ".");; Custom trigger characters
            (corfu-popupinfo-delay . nil)
            (corfu-cycle . t)
            (corfu-quit-no-match . 'separator))
