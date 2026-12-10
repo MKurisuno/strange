@@ -56,7 +56,7 @@
 (eval-and-compile
   (customize-set-variable
    'package-archives '(("gnu" . "https://elpa.gnu.org/packages/")
-                       ("melpa" . "https://melpa.org/packages/")))
+		       ("melpa" . "https://melpa.org/packages/")))
   (package-initialize)
   (use-package leaf :ensure t)
   
@@ -184,7 +184,7 @@
     (interactive)
     (when-let* ((proj (project-current))
 		(name (file-name-nondirectory
-                       (directory-file-name (project-root proj)))))
+		       (directory-file-name (project-root proj)))))
       (tab-group (format "[%s]" name))))
   (defun emacs-solo/tab-switch-to-group ()
     "Prompt for a tab group and switch to its first tab."
@@ -526,7 +526,26 @@
 		      (add-to-list 'completion-at-point-functions #'cape-file)
 		      (add-to-list 'completion-at-point-functions #'cape-dabbrev)
 		      (add-to-list 'completion-at-point-functions #'yasnippet-capf 'append)))
+
+  :preface
+  (defun my/corfu-fix-first-position (orig frame x y &rest args)
+    (let* ((new (not (frame-live-p frame)))
+           (result (apply orig frame x y args)))
+      (when (and new (frame-live-p result))
+	(redisplay 'force)
+	(set-frame-position result x y))
+      result))
+  :config
+  (with-eval-after-load 'corfu
+    (advice-add 'corfu--make-frame :around #'my/corfu-fix-first-position))
   )
+
+
+
+
+
+
+
 
 (leaf svg-lib
   :doc "Emacs SVG library that allows to create and display various SVG objects."
@@ -713,14 +732,18 @@
   ;; Language-Server とその対になる mode を設定して登録
   (add-to-list 'eglot-server-programs '((c++-ts-mode) . ("clangd")))
   (add-to-list 'eglot-server-programs '((c-ts-mode)   . ("clangd")))
-  (add-to-list 'eglot-server-programs '((php-ts-mode) . ("intelephense" "--stdio")))
+  (add-to-list 'eglot-server-programs '((php-ts-mode) . ("emacs-lsp-booster" "--disable-bytecode" "--"
+							 "intelephense" "--stdio")))
   ;;(add-to-list 'eglot-server-programs '((php-ts-mode) . ("phpactor" "language-server")))
   (add-to-list 'eglot-server-programs '((python-ts-mode) . ("pyright-langserver" "--stdio")))
   (add-to-list 'eglot-server-programs '((typescript-ts-mode) . ("typescript-language-server" "--stdio")))
   (add-to-list 'eglot-server-programs '((js-ts-mode tsx-ts-mode) . ("typescript-language-server" "--stdio")))
   (add-to-list 'eglot-server-programs '((web-mode) . ("vscode-html-language-server" "--stdio")))
-  (add-to-list 'eglot-server-programs '((rust-ts-mode) . ("rust-analyzer" :initializationOptions (:check (:command "clippy"))))) ;
-
+  (add-to-list 'eglot-server-programs
+               '((rust-ts-mode rust-mode) .
+                 ("rust-analyzer"
+                  :initializationOptions
+                  (:check (:command "clippy")))))
   ;;--- xref-find-reference の時の強調背景が明るすぎるため ---
   (with-eval-after-load 'xref
     (set-face-attribute 'xref-match nil :foreground "#FFFFFF" :background "#44475a" :weight 'bold))
@@ -749,7 +772,7 @@
    (web-mode-hook     .  eglot-ensure)
    (rust-ts-mode-hook      .  eglot-ensure)
    )
-  
+
   :custom
   ((eldoc-echo-area-use-multiline-p . nil)
    (eglot-connect-timeout . 600)
@@ -766,11 +789,11 @@
   ;; C-c a : Rename
   )
 
-(leaf eglot-booster
-  :when (executable-find "emacs-lsp-booster")
-  :vc ( :url "https://github.com/jdtsmith/eglot-booster")
-  :after eglot
-  :global-minor-mode t)
+;;(leaf eglot-booster
+;;:when (executable-find "emacs-lsp-booster")
+;;:vc ( :url "https://github.com/jdtsmith/eglot-booster")
+;;:after eglot
+;;:global-minor-mode t)
 
 ;;--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
 ;;    Formatter Apheleia
@@ -798,10 +821,11 @@
     ;;-- Markdown-ts-mode and prettier-markdown --
     (setf (alist-get 'prettier-markdown apheleia-formatters) '(npx "prettier" "--stdin-filepath" filepath "--prose-wrap" "preserve"))
     (setf (alist-get 'markdown-ts-mode apheleia-mode-alist) '(prettier-markdown))
+
     ;;-- rust-ts-mode and rustfmt --
     ;;(setf (alist-get 'rustfmt apheleia-formatters) '("rustfmt" "--edition" "2024" "--emit" "stdout"))
-    (setf (alist-get 'rustfmt apheleia-formatters) '("rustfmt" "--emit" "stdout"))
-    (setf (alist-get 'rust-ts-mode apheleia-mode-alist) '(rustfmt))
+    ;;(setf (alist-get 'rust-ts-mode apheleia-mode-alist) '(rustfmt))
+    (add-to-list 'apheleia-inhibit-functions (lambda () (derived-mode-p 'rust-ts-mode)))
     )
   )
 
