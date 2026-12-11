@@ -543,14 +543,11 @@
 
 
 
-
-
-
-
-
 (leaf svg-lib
   :doc "Emacs SVG library that allows to create and display various SVG objects."
   :ensure t)
+
+
 
 
 (defvar corfu-margin-formatters nil)
@@ -741,7 +738,7 @@
   (add-to-list 'eglot-server-programs '((js-ts-mode tsx-ts-mode) . ("typescript-language-server" "--stdio")))
   (add-to-list 'eglot-server-programs '((web-mode) . ("vscode-html-language-server" "--stdio")))
   (add-to-list 'eglot-server-programs
-               '((rust-ts-mode rust-mode) .
+	       '((rust-ts-mode rust-mode) .
                  ("rust-analyzer"
                   :initializationOptions
                   (:check (:command "clippy")))))
@@ -996,61 +993,6 @@
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 ;; vterm-toggle
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
-
-(leaf vterm
-  :ensure t
-  :custom
-  (vterm-max-scrollback . 10000))
-
-
-(leaf vterm-toggle
-  :ensure t
-  :preface
-  (defun my/display-vterm-bottom-right (buffer alist)
-    "フレーム下部1/4を左右に割り、右に BUFFER、左に *scratch* を出す。"
-    (let* ((bottom (split-window (frame-root-window)
-				 (round (* -0.20 (window-height (frame-root-window))))
-				 'below))
-           (right (split-window bottom nil 'right)))
-      (set-window-buffer bottom (get-buffer-create "*scratch*"))
-      (set-window-buffer right buffer)
-      (set-window-dedicated-p right t)
-      right))
-  (defun my/display-vterm-bottom-left (buffer alist)
-    "フレーム下部1/4を左右に割り、左に BUFFER、右に *scratch* を出す。"
-    (let* ((bottom (split-window (frame-root-window)
-				 (round (* -0.20 (window-height (frame-root-window))))
-				 'below))
-           (left (split-window bottom nil 'left)))
-      (set-window-buffer bottom (get-buffer-create "*scratch*"))
-      (set-window-buffer left buffer)
-      (set-window-dedicated-p left t)
-      left))
-  :bind
-  (("C-c v"   . vterm-toggle)
-   ("C-c C-v" . vterm-toggle-cd)
-   ("C-c n"   . vterm-toggle-forward)
-   ("C-c b"   . vterm-toggle-backward)
-   )
-  :custom
-  ((vterm-toggle-scope . 'project)) ; プロジェクトごとにターミナルを分離
-  :config
-  ;; 画面下部に高さを抑えてポップアップ表示させる設定
-  (add-to-list 'display-buffer-alist
-	       '("\\*vterm\\*"
-		 (display-buffer-reuse-window my/display-vterm-bottom-left)
-		 (window-height . 0.20)))
-  )
-
-;;(add-to-list 'display-buffer-alist
-;;	     '("\\*vterm\\*"
-;;	       (display-buffer-reuse-window display-buffer-in-side-window)
-;;	       (side . bottom)
-;;	       (slot . 0)
-;;	       (window-height . 0.25)  ;; window ratio
-;;	       ;;(window-hight . 12)       ;; means 15columns.
-;;	       (dedicated . t)))
-
 
 
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---

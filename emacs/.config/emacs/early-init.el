@@ -69,7 +69,7 @@
 (setq initial-frame-alist
       (append
        (list '(width . 111) ; ウィンドウ幅
-	     '(height . 72) ; ウィンドウ高さ
+	     '(height . 60) ; ウィンドウ高さ
 	     ;;'(top . 1)     ; 表示位置
 	     '(left . 995)  ; 表示位置
 	     )
@@ -114,7 +114,11 @@
     (let ((common-bin "C:/msys64/usr/bin"))
       (when (file-directory-p common-bin)
         (add-to-list 'exec-path common-bin)
-        (setenv "PATH" (concat common-bin path-separator (getenv "PATH")))))))
+        (setenv "PATH" (concat common-bin path-separator (getenv "PATH"))))))
+  
+  (setq package-gnupghome-dir "/c/msys64/home/KIKUNAN/.config/emacs/elpa/gnupg")
+
+  )
 
 
 (provide 'early-init)
