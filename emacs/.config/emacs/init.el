@@ -1122,23 +1122,11 @@
 (leaf s
   :ensure t)
 
-;;(leaf posframe
-;;  :ensure t)
-
-;;(leaf hydra-posframe
-;;  :vc (:url "https://github.com/Ladicle/hydra-posframe" :rev :newest)
-;;  :after (hydra posframe)
-;;  :global-minor-mode hydra-posframe-mode
-;;  :custom
-;;  (hydra-posframe-border-width . 2)
-;;  (hydra-posframe-poshandler . #'posframe-poshandler-frame-bottom-left)
-;;  )
-
 (leaf major-mode-hydra
   :ensure t
   :bind
   ;;("M-SPC" . major-mode-hydra)
-)
+  )
 
 (major-mode-hydra-define emacs-lisp-mode nil
   ("Eval"
