@@ -191,7 +191,7 @@
 ### -Typescript- -Java-Script- ...
 　　1) Install Prettir  
 　　　　$sudo  npm i -g prettier  
-　　2) Inset next at Apheleia block in init.el.  
+　　2) Insert next at Apheleia block in init.el.  
 　　　　(setf (alist-get 'typescript-ts-mode aphele ia-mode-alist) 'prettier)  
 　　　　(setf (alist-get 'json-ts-mode apheleia-mode-alist) 'prettier)  
 
