@@ -112,7 +112,7 @@
 　　　  $ sudo systemctl stop cups.service  
 　　　  $ sudo systemctl disable cups.service  
 
-##  Wifi pawer-save-mode off
+##  Wifi power-save-mode off
 #### if wifi is unstable
 　　$ sudo emacs /etc/NetworkManager/conf.d/default-wifi-powersave-on.conf  
 　　　File to be place under /etc/NetworkManager/conf.d   
