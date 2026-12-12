@@ -514,14 +514,17 @@
   :ensure t
   :global-minor-mode (global-corfu-mode corfu-popupinfo-mode )
   :custom ((corfu-auto . t)
-           (corfu-auto-delay . 0.2)
-           (corfu-auto-prefix . 0.5)
-           ;;(corfu-auto-trigger ".");; Custom trigger characters
-           (corfu-popupinfo-delay . nil)
+           (corfu-auto-delay . 0.3) ;Popup出現までの遅延時間
+           (corfu-auto-prefix . 2) ;補完開始までの最小文字数
+	   (corfu-popupinfo-delay . nil)
+	   (corfu-preview-current . nil) ;候補を仮挿入しない
+	   (corfu-preselect 'prompt) ;候補を自動選択しない
            (corfu-cycle . t)
            (corfu-quit-no-match . 'separator))
   :bind ((corfu-map
           ("C-s" . corfu-insert-separator)))
+  :preface
+
   :hook
   (prog-mode-hook . (lambda ()
 		      (add-to-list 'completion-at-point-functions #'cape-file)
@@ -542,13 +545,9 @@
   )
 
 
-
 (leaf svg-lib
   :doc "Emacs SVG library that allows to create and display various SVG objects."
   :ensure t)
-
-
-
 
 (defvar corfu-margin-formatters nil)
 (leaf nerd-icons-corfu
@@ -730,18 +729,18 @@
   ;; Language-Server とその対になる mode を設定して登録
   (add-to-list 'eglot-server-programs '((c++-ts-mode) . ("clangd")))
   (add-to-list 'eglot-server-programs '((c-ts-mode)   . ("clangd")))
-  (add-to-list 'eglot-server-programs '((php-ts-mode) . ("emacs-lsp-booster" "--disable-bytecode" "--"
-							 "intelephense" "--stdio")))
+  (add-to-list 'eglot-server-programs '((php-ts-mode) .
+					("emacs-lsp-booster" "--disable-bytecode" "--"
+					 "intelephense" "--stdio")))
   ;;(add-to-list 'eglot-server-programs '((php-ts-mode) . ("phpactor" "language-server")))
   (add-to-list 'eglot-server-programs '((python-ts-mode) . ("pyright-langserver" "--stdio")))
   (add-to-list 'eglot-server-programs '((typescript-ts-mode) . ("typescript-language-server" "--stdio")))
-  (add-to-list 'eglot-server-programs '((js-ts-mode tsx-ts-mode) . ("typescript-language-server" "--stdio")))
+  (add-to-list 'eglot-server-programs '((js-ts-mode tsx-ts-mode) .
+					("typescript-language-server" "--stdio")))
   (add-to-list 'eglot-server-programs '((web-mode) . ("vscode-html-language-server" "--stdio")))
-  (add-to-list 'eglot-server-programs
-	       '((rust-ts-mode rust-mode) .
-                 ("rust-analyzer"
-                  :initializationOptions
-                  (:check (:command "clippy")))))
+  (add-to-list 'eglot-server-programs '((rust-ts-mode rust-mode) .("rust-analyzer"
+								   :initializationOptions
+								   (:check (:command "clippy")))))
   ;;--- xref-find-reference の時の強調背景が明るすぎるため ---
   (with-eval-after-load 'xref
     (set-face-attribute 'xref-match nil :foreground "#FFFFFF" :background "#44475a" :weight 'bold))
@@ -954,45 +953,86 @@
 
 (leaf neotree
   :ensure t
-  :after nerd-icons
   :init
   (setq-default neo-keymap-style 'concise)
   :custom
   ((neo-smart-open . t)
    (neo-create-file-auto-open . t)
-   (neo-theme . (if (display-graphic-p) 'nerd-icons 'arrow)))
-  :bind
-  (([f8] . neotree-toggle)
-   (:neotree-mode-map
-    ("RET"     . neotree-enter-hide)
-    ("a"       . neotree-hidden-file-toggle)
-    ("<left>"  . neotree-select-up-node)
-    ("<right>" . neotree-change-root)))
-  :config
-  (setq neo-show-hidden-files t)
-  (setq neo-hidden-regexp-list nil)
-
-  ;; --- 以下、前回の :config の内容(貼り付けた設定から抜けています) ---
+   (neo-theme . 'nerd-icons)
+   (neo-show-hidden-files . nil)
+   (neo-hidden-regexp-list . '("^\\." "~$" "^#.*#$" "\\.elc$"))
+   )
+  :preface
   (defun neotree-text-scale ()
     (interactive)
     (text-scale-adjust 0)
     (text-scale-decrease 1)
     (message nil))
-  (add-hook 'neo-after-create-hook
-            (lambda (_) (call-interactively 'neotree-text-scale)))
-
   (defun neo-open-file-hide (full-path &optional arg)
     (neo-global--select-mru-window arg)
     (find-file full-path)
     (neotree-hide))
-
   (defun neotree-enter-hide (&optional arg)
     (interactive "P")
-    (neo-buffer--execute arg 'neo-open-file-hide 'neo-open-dir)))
+    (neo-buffer--execute arg 'neo-open-file-hide 'neo-open-dir))
+  :bind
+  (([f8] . neotree-toggle)
+   (:neotree-mode-map
+    ;;("RET"     . neotree-enter-hide)
+    ("a"       . neotree-hidden-file-toggle)
+    ("<left>"  . neotree-select-up-node)
+    ("<right>" . neotree-change-root)))
+  :config
+  ;;(add-hook 'neo-after-create-hook (lambda (_) (call-interactively 'neotree-text-scale)))
+  )
 
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 ;; vterm-toggle
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
+
+(leaf vterm
+  :ensure t
+  :custom
+  (vterm-max-scrollback . 10000))
+
+(leaf vterm-toggle
+  :ensure t
+  :preface
+  (defun my/display-vterm-bottom-right (buffer alist)
+    "フレーム下部1/4を左右に割り、右に BUFFER、左に *scratch* を出す。"
+    (let* ((bottom (split-window (frame-root-window)
+				 (round (* -0.20 (window-height (frame-root-window))))
+				 'below))
+           (right (split-window bottom nil 'right)))
+      (set-window-buffer bottom (get-buffer-create "*scratch*"))
+      (set-window-buffer right buffer)
+      (set-window-dedicated-p right t)
+      right))
+  (defun my/display-vterm-bottom-left (buffer alist)
+    "フレーム下部1/4を左右に割り、左に BUFFER、右に *scratch* を出す。"
+    (let* ((bottom (split-window (frame-root-window)
+				 (round (* -0.20 (window-height (frame-root-window))))
+				 'below))
+           (left (split-window bottom nil 'left)))
+      (set-window-buffer bottom (get-buffer-create "*scratch*"))
+      (set-window-buffer left buffer)
+      (set-window-dedicated-p left t)
+      left))
+  :bind
+  (("C-c v"   . vterm-toggle)
+   ("C-c C-v" . vterm-toggle-cd)
+   ("C-c n"   . vterm-toggle-forward)
+   ("C-c b"   . vterm-toggle-backward)
+   )
+  :custom
+  ((vterm-toggle-scope . 'project)) ; プロジェクトごとにターミナルを分離
+  :config
+  ;; 画面下部に高さを抑えてポップアップ表示させる設定
+  (add-to-list 'display-buffer-alist
+               '("\\*vterm\\*"
+		 (display-buffer-reuse-window my/display-vterm-bottom-left)
+		 (window-height . 0.20)))
+  )
 
 
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
@@ -1105,6 +1145,32 @@
    ))
 
 (global-set-key (kbd "C-c w") #'my-hydra/body)
+
+
+;;--- --- --- --- --- --- --- --- --- --- --- --- ---
+;;  Hydra
+;;--- --- --- --- --- --- --- --- --- --- --- --- ---
+
+(defhydra hydra-neotree (:color red :hint nil)
+  "NeoTree"
+  ("t" neotree-toggle "Toggle" :column "Window")
+  ("s" neotree-show "Show")
+  ("x" neotree-hide "Hide" :color blue)
+  ("f" neotree-find "find")
+  ("d" neotree-dir "dir" :color blue)
+  ("RET" neotree-enter "OpenFile/CloseDirectory" :column "View")
+  ("n" next-line "down")
+  ("p" previous-line "up")
+  ("g" neotree-refresh "Refresh")
+  ("S" neotree-stretch-toggle "Max/Min")
+  ("r" neotree-change-root "Switch RootDirectory" :column "Node")
+  ("a" neotree-hidden-file-toggle ".File/.Directory")
+  ("R" neotree-rename-node "rename" :color blue)
+  ("D" neotree-delete-node "Delete File/Directory" :color blue)
+  ("c" neotree-create-node "Create File/Directory" :color blue)
+  ("q" nil "quit" :column "Exit"))
+(with-eval-after-load 'neotree
+  (define-key neotree-mode-map ( kbd ".") #'hydra-neotree/body))
 
 
 
