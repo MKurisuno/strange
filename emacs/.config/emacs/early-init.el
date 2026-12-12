@@ -67,7 +67,7 @@
 (setq default-frame-alist
       (append (list '(width . 100) '(height . 40) '(top . 10) '(left . 1)) default-frame-alist))
 ;; --- Windws の時は高さを調節のため push --- 
-(when (eq system-type 'windows-nt) (push '(height . 60) default-frame-alist))
+(when (eq system-type 'windows-nt) (push '(height . 60) initial-frame-alist))
 
 ;; ミニバッファの高さを1行に固定　自動調節を不可に設定
 (setq resize-mini-windows nil)
