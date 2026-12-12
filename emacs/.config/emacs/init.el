@@ -166,11 +166,13 @@
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 (leaf tab-bar
   :ensure nil
-  :bind (;;default (\"C-<tab>" . tab-bar-switch-to-next-tab)
-         ("S-<backspace>" . tab-bar-switch-to-prev-tab)
-         ("C-<tab>"       . tab-bar-switch-to-next-tab)
-         ("C-x t P"       . emacs-solo/tab-group-from-project)
-         ("C-x t g"       . emacs-solo/tab-switch-to-group))
+  :bind (
+         ("<backtab>"  . tab-bar-switch-to-prev-tab)
+         ("C-<tab>"    . tab-bar-switch-to-next-tab)
+         ("C-x t P"    . emacs-solo/tab-group-from-project)
+         ("C-x t g"    . emacs-solo/tab-switch-to-group)
+         ([f12]      . emacs-solo/tab-switch-to-group)
+	 )
   :hook
   (after-init-hook . tab-bar-mode)
   :init
@@ -786,6 +788,7 @@
   ;; C-c a : Rename
   )
 
+;; --- rust-analyzser はeglot-boosterで挙動が不安定になる
 ;;(leaf eglot-booster
 ;;:when (executable-find "emacs-lsp-booster")
 ;;:vc ( :url "https://github.com/jdtsmith/eglot-booster")
@@ -803,6 +806,7 @@
   :global-minor-mode apheleia-global-mode
   :custom ((apheleia-log-only-errors . nil)
            (apheleia-hide-log-buffers . t)) ; t:hide-buffer C-x b <Space>*apheleia* で表示。
+  :bind ("C-x a p" . apheleia-format-buffer)
   :config
   ;; globalにinstallされていればPrettier が 自動的にプロジェクト/パスを確認して自動適用されます
   (with-eval-after-load `apheleia
@@ -821,10 +825,10 @@
 
     ;;-- rust-ts-mode and rustfmt --
     ;;(setf (alist-get 'rustfmt apheleia-formatters) '("rustfmt" "--edition" "2024" "--emit" "stdout"))
-    ;;(setf (alist-get 'rust-ts-mode apheleia-mode-alist) '(rustfmt))
-    (add-to-list 'apheleia-inhibit-functions (lambda () (derived-mode-p 'rust-ts-mode)))
+    ;;(setf (alist-get 'rust-ts-mode apheleia-mode-alist) '(rustfmt)) 
     )
   )
+(add-hook 'rust-ts-mode-hook (lambda () (apheleia-mode -1)))
 
 ;;--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
 ;; Treemacs and Projectile
@@ -977,9 +981,11 @@
     (neo-buffer--execute arg 'neo-open-file-hide 'neo-open-dir))
   :bind
   (([f8] . neotree-toggle)
+   ("C-x n e" . neotree-toggle)
+   
    (:neotree-mode-map
-    ;;("RET"     . neotree-enter-hide)
-    ("a"       . neotree-hidden-file-toggle)
+    ("RET"     . neotree-enter-hide)
+    ("H"       . neotree-hidden-file-toggle)
     ("<left>"  . neotree-select-up-node)
     ("<right>" . neotree-change-root)))
   :config
@@ -1154,20 +1160,24 @@
 (defhydra hydra-neotree (:color red :hint nil)
   "NeoTree"
   ("t" neotree-toggle "Toggle" :column "Window")
-  ("s" neotree-show "Show")
-  ("x" neotree-hide "Hide" :color blue)
-  ("f" neotree-find "find")
-  ("d" neotree-dir "dir" :color blue)
-  ("RET" neotree-enter "OpenFile/CloseDirectory" :column "View")
   ("n" next-line "down")
   ("p" previous-line "up")
+  ;;("s" neotree-show "Show")
+  ("A"   neotree-stretch-toggle "Max/Min neotree window")
+  ("x"   neotree-hide "Hide neotree" :color blue)
+  ("f"   neotree-find "find")
+  ;;------------------------------------------------------------
+  ("RET" neotree-enter "OpenFile/CloseDirectory" :column "View")
   ("g" neotree-refresh "Refresh")
-  ("S" neotree-stretch-toggle "Max/Min")
-  ("r" neotree-change-root "Switch RootDirectory" :column "Node")
-  ("a" neotree-hidden-file-toggle ".File/.Directory")
-  ("R" neotree-rename-node "rename" :color blue)
-  ("D" neotree-delete-node "Delete File/Directory" :color blue)
-  ("c" neotree-create-node "Create File/Directory" :color blue)
+  ("H" neotree-hidden-file-toggle "display hidden files")
+  ;;------------------------------------------------------------
+  ("C" neotree-change-root "Switch RootDirectory" :column "Node")
+  ("U" neotree-select-up-node "Go up Directory")
+  ("D" neotree-select-down-node "Go down Directory")
+  ("C-c c" neotree-dir "Change root to Path" :color blue)
+  ("r" neotree-rename-node "rename" :color blue)
+  ("+" neotree-create-node "Create File/Directory" :color blue)
+  ("d" neotree-delete-node "Delete File/Directory" :color blue)
   ("q" nil "quit" :column "Exit"))
 (with-eval-after-load 'neotree
   (define-key neotree-mode-map ( kbd ".") #'hydra-neotree/body))
