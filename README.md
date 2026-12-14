@@ -69,12 +69,6 @@
 　　　　　dracula/zsh   
 
 
-## emacs  
-　　　Version > 30.1.50.  
-　　　-Set up used by EMACS-build.txt.-  
-　　　　  init.el    
-　　　　  eraly-init.el  
-
 ## ~~gnu-source-highlight~~
 　~~download~~ ~~from~~ ftp://ftp.gnu.org/gnu/src-highlite.    
 　~~src-hilite-lesspipe.sh~~　  
