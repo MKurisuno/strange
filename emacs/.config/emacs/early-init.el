@@ -78,29 +78,7 @@
 (add-to-list 'default-frame-alist '(alpha-background . 95))
 
 
-;;--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
-;; MSYS2 のための設定
-;;--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
-(when (eq system-type 'windows-nt)
-  (let* ((msystem (getenv "MSYSTEM"))
-         (msys-bin
-          (cond
-           ((equal msystem "UCRT64")  "C:/msys64/ucrt64/bin")
-           ((equal msystem "CLANG64") "C:/msys64/clang64/bin"))))
-    (when msys-bin
-      (when (file-directory-p msys-bin)
-        (add-to-list 'exec-path msys-bin)
-        (setenv "PATH" (concat msys-bin path-separator (getenv "PATH")))))
-    (let ((common-bin "C:/msys64/usr/bin"))
-      (when (file-directory-p common-bin)
-        (add-to-list 'exec-path common-bin)
-        (setenv "PATH" (concat common-bin path-separator (getenv "PATH"))))))
 
-  ;;--- GnuPG(GPG)の場所を明示する必要がある時 Windows11で読み込み出来ない時 --- 
-  ;;(setq package-gnupghome-dir "/c/msys64/home/KIKUNAN/.config/emacs/elpa/gnupg")
-  (setq package-gnupghome-dir (expand-file-name ".config/emacs/elpa/gnupg" "~"))
-  ;;通常は　(setq package-gnupghome-dir "~/.emacs.d/elpa/gnupg")などになる
-  )
 
 (provide 'early-init)
 ;;; early-init.el ends here
