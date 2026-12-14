@@ -49,26 +49,6 @@
 ;; 日本語の高さ調整
 (setopt face-font-rescale-alist '(("Noto Sans CJK JP" . 1.2)))
 
-;;--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
-;; MSYS2 のための設定
-;;--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
-(when (eq system-type 'windows-nt)
-  (let* ((msystem (getenv "MSYSTEM"))
-         (msys-bin
-          (cond
-           ((equal msystem "UCRT64")  "C:/msys64/ucrt64/bin")
-           ((equal msystem "CLANG64") "C:/msys64/clang64/bin"))))
-    (when msys-bin
-      (when (file-directory-p msys-bin)
-        (add-to-list 'exec-path msys-bin)
-        (setenv "PATH" (concat msys-bin path-separator (getenv "PATH")))))
-    (let ((common-bin "C:/msys64/usr/bin"))
-      (when (file-directory-p common-bin)
-        (add-to-list 'exec-path common-bin)
-        (setenv "PATH" (concat common-bin path-separator (getenv "PATH"))))))
-  ;;--- GnuPG(GPG)の場所を明示する必要がある時 Windows11で読み込み出来ない時 --- 
-  (setq package-gnupghome-dir (expand-file-name "elap/gnupg" user-emacs-directory))
-  )
 
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 ;;    Leaf Initial Setting.
@@ -101,6 +81,29 @@
   :doc "tools for customizing Emacs and Lisp packages"
   :ensure nil
   :custom `((custom-file . ,(locate-user-emacs-file "custom.el"))))
+
+
+;;--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
+;; MSYS2 のための設定
+;;--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
+(when (eq system-type 'windows-nt)
+  (let* ((msystem (getenv "MSYSTEM"))
+         (msys-bin
+          (cond
+           ((equal msystem "UCRT64")  "C:/msys64/ucrt64/bin")
+           ((equal msystem "CLANG64") "C:/msys64/clang64/bin"))))
+    (when msys-bin
+      (when (file-directory-p msys-bin)
+        (add-to-list 'exec-path msys-bin)
+        (setenv "PATH" (concat msys-bin path-separator (getenv "PATH")))))
+    (let ((common-bin "C:/msys64/usr/bin"))
+      (when (file-directory-p common-bin)
+        (add-to-list 'exec-path common-bin)
+        (setenv "PATH" (concat common-bin path-separator (getenv "PATH"))))))
+  ;;--- GnuPG(GPG)の場所を明示する必要がある時 Windows11で読み込み出来ない時 ---
+  (unless package-gnupghome-dir
+    (setq package-gnupghome-dir (expand-file-name "elpa/gnupg" user-emacs-directory)))
+  )
 
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 ;;  Introduce doom-themes not doom-emacs.
@@ -531,10 +534,19 @@
 	      (add-to-list 'completion-at-point-functions #'cape-elisp-symbol)))
   )
 
+(declare-function my/corfu-fix-first-position "my-corfu")
 (leaf corfu
   :doc "COmpletion in Region FUnction"
   :ensure t
   :global-minor-mode (global-corfu-mode corfu-popupinfo-mode )
+  :preface ;Popupの最初のPositionを修正
+  (defun my/corfu-fix-first-position (orig frame x y &rest args)
+    (let* ((new (not (frame-live-p frame)))
+           (result (apply orig frame x y args)))
+      (when (and new (frame-live-p result))
+	(redisplay 'force)
+	(set-frame-position result x y))
+      result))
   :custom ((corfu-auto . t)
            (corfu-auto-delay . 0.3) ;Popup出現までの遅延時間
            (corfu-auto-prefix . 2) ;補完開始までの最小文字数
@@ -552,15 +564,6 @@
 		      (add-to-list 'completion-at-point-functions #'cape-file)
 		      (add-to-list 'completion-at-point-functions #'cape-dabbrev)
 		      (add-to-list 'completion-at-point-functions #'yasnippet-capf 'append)))
-
-  :preface
-  (defun my/corfu-fix-first-position (orig frame x y &rest args)
-    (let* ((new (not (frame-live-p frame)))
-           (result (apply orig frame x y args)))
-      (when (and new (frame-live-p result))
-	(redisplay 'force)
-	(set-frame-position result x y))
-      result))
   :config
   (with-eval-after-load 'corfu
     (advice-add 'corfu--make-frame :around #'my/corfu-fix-first-position))
@@ -845,7 +848,7 @@
 
     ;;-- rust-ts-mode and rustfmt --
     ;;(setf (alist-get 'rustfmt apheleia-formatters) '("rustfmt" "--edition" "2024" "--emit" "stdout"))
-    ;;(setf (alist-get 'rust-ts-mode apheleia-mode-alist) '(rustfmt)) 
+    ;;(setf (alist-get 'rust-ts-mode apheleia-mode-alist) '(rustfmt))
     )
   )
 (add-hook 'rust-ts-mode-hook (lambda () (apheleia-mode -1)))
@@ -974,11 +977,12 @@
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 ;;   neotree
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
-
 (leaf neotree
   :ensure t
   :init
   (setq-default neo-keymap-style 'concise)
+  (declare-function neo-global--select-mru-window "neotree" (arg))
+  (declare-function neo-buffer--execute "neotree" (arg &optional file-fn dir-fn))
   :custom
   ((neo-smart-open . t)
    (neo-create-file-auto-open . t)
@@ -1136,22 +1140,22 @@
   ;;("M-SPC" . major-mode-hydra)
   )
 
-(major-mode-hydra-define emacs-lisp-mode nil
-  ("Eval"
-   (("b" eval-buffer "buffer")
-    ("e" eval-defun "defun")
-    ("r" eval-region "region"))
-   "REPL"
-   (("I" ielm "ielm"))
-   "Test"
-   (("t" ert "prompt")
-    ("T" (ert t) "all")
-    ("F" (ert :failed) "failed"))
-   "Doc"
-   (("d" describe-foo-at-point "thing-at-pt")
-    ("f" describe-function "function")
-    ("v" describe-variable "variable")
-    ("i" info-lookup-symbol "info lookup"))))
+;; (major-mode-hydra-define emacs-lisp-mode nil
+;;   ("Eval"
+;;    (("b" eval-buffer "buffer")
+;;     ("e" eval-defun "defun")
+;;     ("r" eval-region "region"))
+;;    "REPL"
+;;    (("I" ielm "ielm"))
+;;    "Test"
+;;    (("t" ert "prompt")
+;;     ("T" (ert t) "all")
+;;     ("F" (ert :failed) "failed"))
+;;    "Doc"
+;;    (("d" describe-foo-at-point "thing-at-pt")
+;;     ("f" describe-function "function")
+;;     ("v" describe-variable "variable")
+;;     ("i" info-lookup-symbol "info lookup"))))
 
 (leaf pretty-hydra
   :ensure t)
