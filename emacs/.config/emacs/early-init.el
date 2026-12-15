@@ -77,8 +77,5 @@
 ;;--- 背景の透過性を設定 ---
 (add-to-list 'default-frame-alist '(alpha-background . 95))
 
-
-
-
 (provide 'early-init)
 ;;; early-init.el ends here

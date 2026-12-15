@@ -50,6 +50,7 @@
 (setopt face-font-rescale-alist '(("Noto Sans CJK JP" . 1.2)))
 
 
+
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 ;;    Leaf Initial Setting.
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
@@ -81,7 +82,6 @@
   :doc "tools for customizing Emacs and Lisp packages"
   :ensure nil
   :custom `((custom-file . ,(locate-user-emacs-file "custom.el"))))
-
 
 ;;--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
 ;; MSYS2 のための設定

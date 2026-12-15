@@ -21,3 +21,8 @@ make -j6
 make install -j6
 
 echo '=== Build Complete ==='
+
+##
+##  time emacs --eval '(kill-emacs)'  
+##  time -Q emacs --eval '(kill-emacs)' # without init.el nor early-init.el
+##
