@@ -5,8 +5,7 @@
 ;; ---  last update 2026.11.01
 ;;; Code:
 
-
-                                        ; 起動時のGC閾値を極限まで引き上げ
+;; 起動時のGC閾値を極限まで引き上げ
 (setq gc-cons-threshold most-positive-fixnum)
 (setq garbage-collection-messages nil)
 
@@ -14,14 +13,6 @@
 (defvar my-file-name-handler-alist file-name-handler-alist)
 (setq file-name-handler-alist nil)
 
-;; 起動完了後に上記の2個の設定を元に戻す
-;;(add-hook 'emacs-startup-hook
-;;          (lambda ()
-;;            ;; GC閾値を実用的なサイズ（例: 16MB〜32MB）に戻す
-;;            (setq gc-cons-threshold (* 64 1024 1024))
-;;            ;; ファイルハンドラを復元
-;;            (setq file-name-handler-alist my-file-name-handler-alist)
-;;            (message "Emacs ready in %s with %d GCs." (emacs-init-time) gcs-done)))
 
 ;; 起動完了後に上記の2個の設定を元に戻す
 (add-hook 'emacs-startup-hook
