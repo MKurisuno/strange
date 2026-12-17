@@ -10,7 +10,7 @@
 
 sudo apt update
 
-sudo apt install build-essential autoconf automake texinfo libgtk-3-dev libwebkit2gtk-4.1-dev libx11-dev libxpm-dev libxft-dev libjpeg-dev libpng-dev libtiff-dev libgif-dev libgnutls28-dev libtree-sitter-dev libmagickwand-dev librsvg2-dev libgccjit-*-dev
+sudo apt install build-essential autoconf automake texinfo libgtk-3-dev libwebkit2gtk-4.1-dev libx11-dev libxpm-dev libxft-dev libjpeg-dev libpng-dev libtiff-dev libgif-dev libgnutls28-dev libtree-sitter-dev libmagickwand-dev librsvg2-dev libncurses-dev libgccjit-*-dev
 
 libgccjit-*-dev はそのままでは apt の指定に使えないので、利用可能な版を確認して、たとえば libgccjit-13-dev のように実在するパッケージ名に置き換えてください。
 
