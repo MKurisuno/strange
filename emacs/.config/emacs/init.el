@@ -83,27 +83,6 @@
   :ensure nil
   :custom `((custom-file . ,(locate-user-emacs-file "custom.el"))))
 
-;;--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
-;; MSYS2 のための設定
-;;--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
-(when (eq system-type 'windows-nt)
-  (let* ((msystem (getenv "MSYSTEM"))
-         (msys-bin
-          (cond
-           ((equal msystem "UCRT64")  "C:/msys64/ucrt64/bin")
-           ((equal msystem "CLANG64") "C:/msys64/clang64/bin"))))
-    (when msys-bin
-      (when (file-directory-p msys-bin)
-        (add-to-list 'exec-path msys-bin)
-        (setenv "PATH" (concat msys-bin path-separator (getenv "PATH")))))
-    (let ((common-bin "C:/msys64/usr/bin"))
-      (when (file-directory-p common-bin)
-        (add-to-list 'exec-path common-bin)
-        (setenv "PATH" (concat common-bin path-separator (getenv "PATH"))))))
-  ;;--- GnuPG(GPG)の場所を明示する必要がある時 Windows11で読み込み出来ない時 ---
-  (unless package-gnupghome-dir
-    (setq package-gnupghome-dir (expand-file-name "elpa/gnupg" user-emacs-directory)))
-  )
 
 ;;--- --- --- --- --- --- --- --- --- --- --- --- ---
 ;;  Introduce doom-themes not doom-emacs.
@@ -517,9 +496,15 @@
            (completion-category-defaults . nil)
            (completion-category-overrides . '((file (styles partial-completion))))))
 
+(declare-function my/rust-remove-cape-file "my-cape")
 (leaf cape
   :doc "Completion At Point Extensions"
   :ensure t
+  :preface
+  ;; In Rust, Because cape-file complete // to /directory list, Remove cape-file from CAPF list.
+  (defun my/rust-remove-cape-file ()
+    (setq-local completion-at-point-functions
+		(remove #'cape-file completion-at-point-functions)))
   :init
   ;; プログラミングモード全体で有効にする
   (add-hook 'prog-mode-hook
@@ -532,6 +517,10 @@
   (add-hook 'emacs-lisp-mode-hook
             (lambda ()
 	      (add-to-list 'completion-at-point-functions #'cape-elisp-symbol)))
+  ;; Rust rust-analyzer, clippy with eglot, remove cape-file from CAPF.
+  (add-hook 'rust-mode-hook #'my/rust-remove-cape-file)
+  (add-hook 'rust-ts-mode-hook #'my/rust-remove-cape-file)
+  
   )
 
 (declare-function my/corfu-fix-first-position "my-corfu")
