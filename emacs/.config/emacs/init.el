@@ -500,8 +500,8 @@
 (leaf cape
   :doc "Completion At Point Extensions"
   :ensure t
-  :preface
-  ;; In Rust, Because cape-file complete // to /directory list, Remove cape-file from CAPF list.
+  :preface 
+  ;; In Rust, Because cape-file complete '//' to '/directory list', Remove cape-file from CAPF list.
   (defun my/rust-remove-cape-file ()
     (setq-local completion-at-point-functions
 		(remove #'cape-file completion-at-point-functions)))
@@ -510,9 +510,8 @@
   (add-hook 'prog-mode-hook
             (lambda ()
 	      (add-to-list 'completion-at-point-functions #'cape-dabbrev)
-	      (add-to-list 'completion-at-point-functions #'cape-file)
-	      (add-to-list 'completion-at-point-functions #'cape-keyword)))
-
+	      (add-to-list 'completion-at-point-functions #'cape-keyword)
+	      (add-to-list 'completion-at-point-functions #'cape-file)))
   ;; Emacs Lispを書くとき（設定ファイル編集時など）にシンボル補完を追加
   (add-hook 'emacs-lisp-mode-hook
             (lambda ()
@@ -838,9 +837,8 @@
     ;;-- rust-ts-mode and rustfmt --
     ;;(setf (alist-get 'rustfmt apheleia-formatters) '("rustfmt" "--edition" "2024" "--emit" "stdout"))
     ;;(setf (alist-get 'rust-ts-mode apheleia-mode-alist) '(rustfmt))
-    )
-  )
-(add-hook 'rust-ts-mode-hook (lambda () (apheleia-mode -1)))
+    (add-hook 'rust-ts-mode-hook (lambda () (apheleia-mode -1)))
+    ))
 
 ;;--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
 ;; Treemacs and Projectile
